@@ -135,6 +135,71 @@ func (a *Archive) FileCount() int {
 	return len(a.entries)
 }
 
+// ArchiveInfo contains statistics and metadata about a GRF archive.
+type ArchiveInfo struct {
+	// Version is the GRF format version
+	Version Version
+
+	// FileCount is the total number of files (excluding directories)
+	FileCount int
+
+	// TotalSizeCompressed is the total size of all compressed data in bytes
+	TotalSizeCompressed int64
+
+	// TotalSizeUncompressed is the total size of all uncompressed data in bytes
+	TotalSizeUncompressed int64
+
+	// EncryptedFiles is the number of encrypted files
+	EncryptedFiles int
+
+	// AverageCompressionRatio is the average compression ratio across all files (0-100)
+	AverageCompressionRatio float64
+}
+
+// GetInfo returns statistics and metadata about the archive.
+//
+// This is useful for displaying archive information in GUI applications.
+//
+// Example:
+//
+//	info := archive.GetInfo()
+//	fmt.Printf("Files: %d\n", info.FileCount)
+//	fmt.Printf("Compressed: %.2f MB\n", float64(info.TotalSizeCompressed)/1024/1024)
+//	fmt.Printf("Uncompressed: %.2f MB\n", float64(info.TotalSizeUncompressed)/1024/1024)
+//	fmt.Printf("Compression: %.1f%%\n", info.AverageCompressionRatio)
+func (a *Archive) GetInfo() ArchiveInfo {
+	info := ArchiveInfo{
+		Version:   a.header.Version,
+		FileCount: len(a.entries),
+	}
+
+	var totalCompressed int64
+	var totalUncompressed int64
+	var encryptedCount int
+	var compressionSum float64
+
+	for _, entry := range a.entries {
+		totalCompressed += int64(entry.SizeCompressed)
+		totalUncompressed += int64(entry.SizeDecompressed)
+
+		if entry.IsEncrypted() {
+			encryptedCount++
+		}
+
+		compressionSum += entry.CompressionRatio()
+	}
+
+	info.TotalSizeCompressed = totalCompressed
+	info.TotalSizeUncompressed = totalUncompressed
+	info.EncryptedFiles = encryptedCount
+
+	if info.FileCount > 0 {
+		info.AverageCompressionRatio = compressionSum / float64(info.FileCount)
+	}
+
+	return info
+}
+
 // List returns a slice of all file entries in the archive.
 // The order is not guaranteed. Use this to iterate over all files.
 //

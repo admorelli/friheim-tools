@@ -295,6 +295,49 @@ func TestFind(t *testing.T) {
 	}
 }
 
+// TestGetInfo tests the GetInfo method
+func TestGetInfo(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	info := archive.GetInfo()
+
+	// Check basic counts
+	if info.FileCount != 2 {
+		t.Errorf("Expected FileCount 2, got %d", info.FileCount)
+	}
+
+	if info.Version != Version0x200 {
+		t.Errorf("Expected version 0x0200, got 0x%04X", info.Version)
+	}
+
+	// Check that sizes are non-zero
+	if info.TotalSizeCompressed <= 0 {
+		t.Error("TotalSizeCompressed should be > 0")
+	}
+
+	if info.TotalSizeUncompressed <= 0 {
+		t.Error("TotalSizeUncompressed should be > 0")
+	}
+
+	// Check that compression ratio is calculated
+	// Note: Small files may have ratio > 100% due to compression overhead
+	if info.AverageCompressionRatio < 0 {
+		t.Errorf("AverageCompressionRatio should be >= 0, got %.2f", info.AverageCompressionRatio)
+	}
+
+	// Check encrypted files count (our test GRF has no encrypted files)
+	if info.EncryptedFiles != 0 {
+		t.Errorf("Expected 0 encrypted files, got %d", info.EncryptedFiles)
+	}
+}
+
 // TestVersionMethod tests the Version method
 func TestVersionMethod(t *testing.T) {
 	grfPath := createTestGRF(t)
