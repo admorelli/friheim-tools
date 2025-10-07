@@ -7,9 +7,14 @@
 **Status**: 🎉 **100% COMPLETO!** GRF extraction, SPR, ACT parsers e renderização funcionando perfeitamente!
 
 **Test Coverage**:
-- SPR: 83.3%
-- ACT: 67.5%
-- GRF: 0% (TODO: adicionar unit tests)
+- SPR: 82.7% ✅
+- GRF: 66.8% ✅ **NOVO!**
+- ACT: 38.8%
+
+**Sprint 1 Completo**: ✅
+- GoDoc completo em todos os pacotes públicos
+- Unit tests para pkg/grf (66.8% coverage)
+- APIs documentadas e production-ready
 
 ## ✅ Implementações Concluídas
 
@@ -117,11 +122,11 @@
 
 ### Alta Prioridade
 
-#### Testes Unitários
-- [ ] Testes unitários para pkg/grf (Coverage atual: 0%)
-  - [ ] Criar testdata/ com arquivos GRF de exemplo
-  - [ ] Unit tests para Open(), Extract(), List()
-  - [ ] Tests para diferentes versões de GRF
+#### API Melhorias (Sprint 2)
+- [ ] Adicionar `Search(pattern)` em pkg/grf com wildcards
+- [ ] Adicionar `GetInfo()` em pkg/grf (retornar stats)
+- [ ] Adicionar `ExtractMultiple()` para extrair vários arquivos
+- [ ] Progress callbacks para operações longas
 
 ### Média Prioridade
 
@@ -154,7 +159,7 @@
 
 ## 🎯 Próximo Objetivo
 
-**Adicionar unit tests para pkg/grf e melhorar coverage geral do projeto**
+**Sprint 2: Melhorias de API para GUI** - Adicionar funcionalidades essenciais que serão usadas pelas aplicações GUI
 
 ## 📈 Funcionalidades Implementadas
 
