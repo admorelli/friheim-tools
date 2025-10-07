@@ -1,0 +1,350 @@
+package grf
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// TestOpen tests opening a GRF archive
+func TestOpen(t *testing.T) {
+	// Create a minimal test GRF
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	// Test opening the GRF
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	// Verify basic properties
+	if archive == nil {
+		t.Fatal("Open() returned nil archive")
+	}
+
+	if archive.Version() != Version0x200 {
+		t.Errorf("Expected version 0x0200, got 0x%04X", archive.Version())
+	}
+}
+
+// TestOpenInvalidFile tests opening an invalid file
+func TestOpenInvalidFile(t *testing.T) {
+	_, err := Open("nonexistent.grf")
+	if err == nil {
+		t.Error("Expected error when opening nonexistent file")
+	}
+}
+
+// TestOpenInvalidGRF tests opening a file that isn't a GRF
+func TestOpenInvalidGRF(t *testing.T) {
+	// Create a temporary file with invalid content
+	tmpfile, err := os.CreateTemp("", "invalid*.grf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.Remove(tmpfile.Name())
+
+	tmpfile.WriteString("This is not a GRF file")
+	tmpfile.Close()
+
+	_, err = Open(tmpfile.Name())
+	if err == nil {
+		t.Error("Expected error when opening invalid GRF file")
+	}
+}
+
+// TestList tests listing files in a GRF
+func TestList(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	entries := archive.List()
+	if len(entries) != 2 {
+		t.Errorf("Expected 2 entries, got %d", len(entries))
+	}
+}
+
+// TestGet tests retrieving a file entry
+func TestGet(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	// Test getting an existing file
+	entry := archive.Get("test.txt")
+	if entry == nil {
+		t.Error("Get() returned nil for existing file")
+	}
+
+	// Test getting a non-existent file
+	entry = archive.Get("nonexistent.txt")
+	if entry != nil {
+		t.Error("Get() should return nil for non-existent file")
+	}
+}
+
+// TestExtract tests extracting a file
+func TestExtract(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	// Test extracting an existing file
+	data, err := archive.Extract("test.txt")
+	if err != nil {
+		t.Errorf("Extract() failed: %v", err)
+	}
+
+	expected := "Hello, GRF!"
+	if string(data) != expected {
+		t.Errorf("Expected %q, got %q", expected, string(data))
+	}
+
+	// Test extracting a non-existent file
+	_, err = archive.Extract("nonexistent.txt")
+	if err == nil {
+		t.Error("Expected error when extracting non-existent file")
+	}
+}
+
+// TestExtractTo tests extracting a file to a writer
+func TestExtractTo(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	// Test extracting to a buffer
+	var buf bytes.Buffer
+	err = archive.ExtractTo("test.txt", &buf)
+	if err != nil {
+		t.Errorf("ExtractTo() failed: %v", err)
+	}
+
+	expected := "Hello, GRF!"
+	if buf.String() != expected {
+		t.Errorf("Expected %q, got %q", expected, buf.String())
+	}
+}
+
+// TestFileCount tests the FileCount method
+func TestFileCount(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	count := archive.FileCount()
+	if count != 2 {
+		t.Errorf("Expected 2 files, got %d", count)
+	}
+}
+
+// TestEntry tests Entry methods
+func TestEntry(t *testing.T) {
+	entry := &Entry{
+		Name:             "test.txt",
+		SizeCompressed:   30,
+		SizeDecompressed: 100,
+		Flags:            FlagFile,
+	}
+
+	// Test IsFile
+	if !entry.IsFile() {
+		t.Error("IsFile() should return true for file entry")
+	}
+
+	// Test IsEncrypted
+	if entry.IsEncrypted() {
+		t.Error("IsEncrypted() should return false for unencrypted entry")
+	}
+
+	// Test CompressionRatio
+	ratio := entry.CompressionRatio()
+	expected := 30.0
+	if ratio != expected {
+		t.Errorf("Expected compression ratio %f, got %f", expected, ratio)
+	}
+
+	// Test encrypted entry
+	encryptedEntry := &Entry{
+		Name:  "encrypted.txt",
+		Flags: FlagFileEncrypted,
+	}
+	if !encryptedEntry.IsEncrypted() {
+		t.Error("IsEncrypted() should return true for encrypted entry")
+	}
+
+	// Test empty file compression ratio
+	emptyEntry := &Entry{
+		SizeCompressed:   0,
+		SizeDecompressed: 0,
+	}
+	if emptyEntry.CompressionRatio() != 0 {
+		t.Error("CompressionRatio() should return 0 for empty file")
+	}
+}
+
+// TestHeader tests Header methods
+func TestHeader(t *testing.T) {
+	// Test valid header
+	validHeader := Header{
+		Magic:   [16]byte{'M', 'a', 's', 't', 'e', 'r', ' ', 'o', 'f', ' ', 'M', 'a', 'g', 'i', 'c', 0},
+		Version: Version0x200,
+	}
+
+	if !validHeader.IsValid() {
+		t.Error("IsValid() should return true for valid header")
+	}
+
+	if !validHeader.IsSupportedVersion() {
+		t.Error("IsSupportedVersion() should return true for version 0x200")
+	}
+
+	// Test invalid header
+	invalidHeader := Header{
+		Magic: [16]byte{'I', 'N', 'V', 'A', 'L', 'I', 'D'},
+	}
+
+	if invalidHeader.IsValid() {
+		t.Error("IsValid() should return false for invalid header")
+	}
+
+	// Test unsupported version
+	unsupportedHeader := Header{
+		Magic:   validHeader.Magic,
+		Version: 0x9999,
+	}
+
+	if unsupportedHeader.IsSupportedVersion() {
+		t.Error("IsSupportedVersion() should return false for unsupported version")
+	}
+
+	// Test all supported versions
+	supportedVersions := []Version{Version0x102, Version0x103, Version0x200, Version0x300}
+	for _, v := range supportedVersions {
+		h := Header{
+			Magic:   validHeader.Magic,
+			Version: v,
+		}
+		if !h.IsSupportedVersion() {
+			t.Errorf("IsSupportedVersion() should return true for version 0x%04X", v)
+		}
+	}
+}
+
+// TestFind tests the Find method (currently unimplemented)
+func TestFind(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	// Find is not yet implemented, should return nil
+	results := archive.Find("*.txt")
+	if results != nil {
+		t.Error("Find() should return nil (not yet implemented)")
+	}
+}
+
+// TestVersionMethod tests the Version method
+func TestVersionMethod(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	version := archive.Version()
+	if version != Version0x200 {
+		t.Errorf("Expected version 0x0200, got 0x%04X", version)
+	}
+}
+
+// TestClose tests closing an archive
+func TestClose(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+
+	// Test closing
+	err = archive.Close()
+	if err != nil {
+		t.Errorf("Close() failed: %v", err)
+	}
+
+	// Note: Calling Close() again will error with "file already closed"
+	// This is expected behavior from os.File.Close()
+}
+
+// createTestGRF creates a minimal test GRF file for testing
+func createTestGRF(t *testing.T) string {
+	tmpdir := t.TempDir()
+	grfPath := filepath.Join(tmpdir, "test.grf")
+
+	// Create a simple GRF using the Writer
+	writer := NewWriter(Version0x200)
+
+	// Add test files
+	err := writer.Add("test.txt", []byte("Hello, GRF!"))
+	if err != nil {
+		t.Fatalf("Add() failed: %v", err)
+	}
+
+	err = writer.Add("data.txt", []byte("Test data content"))
+	if err != nil {
+		t.Fatalf("Add() failed: %v", err)
+	}
+
+	// Save to file
+	outFile, err := os.Create(grfPath)
+	if err != nil {
+		t.Fatalf("Create() failed: %v", err)
+	}
+	defer outFile.Close()
+
+	err = writer.WriteTo(outFile)
+	if err != nil {
+		t.Fatalf("WriteTo() failed: %v", err)
+	}
+
+	return grfPath
+}
