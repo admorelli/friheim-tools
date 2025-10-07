@@ -32,6 +32,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
 	"github.com/zhaori96/ro-toolkit/internal/compress"
 	"github.com/zhaori96/ro-toolkit/internal/crypt"
@@ -153,10 +154,30 @@ func (a *Archive) List() []*Entry {
 // Find searches for files matching a pattern.
 // Pattern supports wildcards: * (any characters) and ? (single character)
 //
-// TODO: Currently not implemented. Returns nil.
+// The pattern is case-insensitive and matches against the full file path.
+// Backslashes and forward slashes are treated as equivalent.
+//
+// Examples:
+//   - "*.spr" matches all .spr files
+//   - "sprite/npc/*.spr" matches all .spr files in sprite/npc/
+//   - "data\\*.txt" matches all .txt files in data\
+//   - "sprite/npc/1_?_01.spr" matches 1_m_01.spr, 1_f_01.spr, etc.
 func (a *Archive) Find(pattern string) []*Entry {
-	// TODO: Implement pattern matching
-	return nil
+	// Normalize pattern separators
+	pattern = strings.ReplaceAll(pattern, "/", "\\")
+	pattern = strings.ToLower(pattern)
+
+	var results []*Entry
+	for _, entry := range a.entries {
+		// Normalize entry name for comparison
+		name := strings.ToLower(entry.Name)
+
+		if matchPattern(name, pattern) {
+			results = append(results, entry)
+		}
+	}
+
+	return results
 }
 
 // Get retrieves a file entry by its full path name.
@@ -397,4 +418,53 @@ func (a *Archive) extractEntry(entry *Entry) ([]byte, error) {
 	}
 
 	return decompressedData, nil
+}
+
+// matchPattern matches a string against a pattern with wildcards (* and ?)
+// Both pattern and s should be normalized (lowercase, same path separators)
+func matchPattern(s, pattern string) bool {
+	return matchPatternInternal(s, pattern, 0, 0)
+}
+
+// matchPatternInternal is a recursive pattern matcher
+func matchPatternInternal(s, pattern string, si, pi int) bool {
+	// End of both strings - match
+	if si == len(s) && pi == len(pattern) {
+		return true
+	}
+
+	// End of pattern but not string - no match (unless pattern ends with *)
+	if pi == len(pattern) {
+		return false
+	}
+
+	// Handle * wildcard
+	if pattern[pi] == '*' {
+		// Try matching zero characters (skip *)
+		if matchPatternInternal(s, pattern, si, pi+1) {
+			return true
+		}
+
+		// Try matching one or more characters
+		for si < len(s) {
+			si++
+			if matchPatternInternal(s, pattern, si, pi+1) {
+				return true
+			}
+		}
+
+		return false
+	}
+
+	// End of string but pattern remains - no match
+	if si == len(s) {
+		return false
+	}
+
+	// Handle ? wildcard or exact character match
+	if pattern[pi] == '?' || pattern[pi] == s[si] {
+		return matchPatternInternal(s, pattern, si+1, pi+1)
+	}
+
+	return false
 }

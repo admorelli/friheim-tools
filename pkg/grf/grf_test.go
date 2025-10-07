@@ -260,7 +260,7 @@ func TestHeader(t *testing.T) {
 	}
 }
 
-// TestFind tests the Find method (currently unimplemented)
+// TestFind tests the Find method with pattern matching
 func TestFind(t *testing.T) {
 	grfPath := createTestGRF(t)
 	defer os.Remove(grfPath)
@@ -271,10 +271,27 @@ func TestFind(t *testing.T) {
 	}
 	defer archive.Close()
 
-	// Find is not yet implemented, should return nil
-	results := archive.Find("*.txt")
-	if results != nil {
-		t.Error("Find() should return nil (not yet implemented)")
+	tests := []struct {
+		name     string
+		pattern  string
+		expected int
+	}{
+		{"all txt files", "*.txt", 2},
+		{"specific file", "test.txt", 1},
+		{"no matches", "*.spr", 0},
+		{"wildcard middle", "t?st.txt", 1},
+		{"wildcard start", "*data*", 1},
+		{"case insensitive", "TEST.TXT", 1},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			results := archive.Find(tt.pattern)
+			if len(results) != tt.expected {
+				t.Errorf("Find(%q) returned %d results, expected %d",
+					tt.pattern, len(results), tt.expected)
+			}
+		})
 	}
 }
 
