@@ -8,7 +8,7 @@
 
 **Test Coverage**:
 - SPR: 82.7% ✅
-- GRF: 74.2% ✅ **MELHORADO!**
+- GRF: 82.1% ✅ **MELHORADO!** (74.2% → 82.1%)
 - ACT: 38.8%
 
 **Sprint 2 Completo**: ✅
@@ -16,7 +16,8 @@
 - ExtractMultiple() com progress callbacks
 - Find() com wildcards já existia
 - GetInfo() para estatísticas
-- Coverage melhorado (66.8% → 74.2%)
+- cmd/grf-tool melhorado (extract-all, list com wildcards)
+- Coverage melhorado (66.8% → 82.1%)
 
 ## ✅ Implementações Concluídas
 
@@ -137,7 +138,7 @@
 
 #### Melhorar Coverage de Testes (Sprint 3)
 - [ ] pkg/act: 38.8% → 80%+ coverage
-- [ ] pkg/grf: 74.2% → 80%+ coverage
+- [x] pkg/grf: 74.2% → 80%+ coverage ✅ (agora em 82.1%)
 
 ### Média Prioridade
 
