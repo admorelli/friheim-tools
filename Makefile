@@ -23,6 +23,7 @@ build:
 	@$(GO) build -o $(BINARY_DIR)/grf-tool ./cmd/grf-tool
 	@$(GO) build -o $(BINARY_DIR)/sprite-tool ./cmd/sprite-tool
 	@$(GO) build -o $(BINARY_DIR)/grf-create ./cmd/grf-create
+	@$(GO) build -o $(BINARY_DIR)/pal-tool ./cmd/pal-tool
 	@echo "✓ Build complete! Binaries in $(BINARY_DIR)/"
 
 ## test: Run all tests
@@ -61,6 +62,7 @@ install:
 	@echo "Installing CLI tools..."
 	@$(GO) install ./cmd/grf-tool
 	@$(GO) install ./cmd/sprite-tool
+	@$(GO) install ./cmd/pal-tool
 	@echo "✓ Tools installed!"
 
 ## clean: Remove build artifacts

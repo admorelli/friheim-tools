@@ -4,12 +4,16 @@
 
 ## 📊 Resumo Geral
 
-**Status**: 🎉 **Sprint 3 COMPLETO!** Testes + Renderização + Sprite Sheets!
+**Status**: 🎉 **Sprint 3 COMPLETO + Novos Formatos!** Testes + Renderização + Sprite Sheets + PAL + ItemDB + STR!
 
 **Test Coverage**:
+- **GERAL: 81.9%** ✅
+- PAL: 100.0% ✅ **NOVO!**
+- ItemDB: 99.0% ✅ **NOVO!**
 - SPR: 82.7% ✅
 - GRF: 82.1% ✅
 - ACT: 76.3% ✅
+- STR: 69.7% ✅ **NOVO!**
 
 **Sprint 2 Completo**: ✅
 - APIs para GUI implementadas
@@ -27,6 +31,12 @@
 - Rotação de layers com transformação de matriz
 - Otimizações de performance (acesso direto a pixels)
 - Geração de sprite sheets (horizontal, vertical, grid)
+
+**Sprint 3 Completo (Baixa Prioridade - Novos Formatos)**: ✅
+- pkg/pal - Manipulação de paletas externas (100% coverage)
+- pkg/itemdb - Parser de item database (99% coverage)
+- pkg/str - Arquivos de efeito (69.7% coverage)
+- cmd/pal-tool - CLI para manipular paletas
 
 ## ✅ Implementações Concluídas
 
@@ -104,6 +114,30 @@
 
 **Testado com**: ✅ amistr.act (v2.5) - Parse de 64 actions + renderização de frames animados!
 
+#### pkg/pal - Palette Handler ✨ **NOVO!**
+- [x] Leitura e escrita de arquivos PAL (paletas externas)
+- [x] Manipulação de 256 cores (1024 bytes RGBA)
+- [x] API: `Decode()`, `Encode()`, `NewPalette()`
+- [x] Funções: `GetColor()`, `SetColor()`, `Clone()`
+- [x] Conversão para/de color.Palette do Go
+- [x] Unit tests (100% coverage) ✅
+
+#### pkg/itemdb - Item Database Parser ✨ **NOVO!**
+- [x] Parse de item_db.txt (formato tab ou comma-separated)
+- [x] Suporte para todos os campos: ID, Nome, Tipo, Stats, Scripts, etc.
+- [x] API: `Parse()`, `GetByID()`, `GetByAegisName()`
+- [x] Busca: `FindByName()`, `FindByType()`, `GetAllItems()`
+- [x] Suporte para EquipLV range (min:max)
+- [x] Unit tests (99% coverage) ✅
+
+#### pkg/str - Effect Files ✨ **NOVO!**
+- [x] Leitura de arquivos STR (efeitos visuais)
+- [x] Parse de layers e keyframes
+- [x] Suporte para múltiplas texturas por layer
+- [x] API: `Decode()`, `LayerCount()`, `Duration()`
+- [x] Estruturas: Effect, Layer, KeyFrame
+- [x] Unit tests (69.7% coverage)
+
 #### internal/compress
 - [x] Utilitários de decompressão zlib
 - [x] Utilitários de compressão zlib
@@ -127,6 +161,12 @@
 - [x] `<output.grf> --dir <directory> [prefix]` - Cria GRF a partir de diretório
 - [x] Suporta estrutura de diretórios com prefixo customizado
 
+#### cmd/pal-tool ✨ **NOVO!**
+- [x] `info <palette.pal>` - Mostra informações da paleta
+- [x] `get <palette.pal> <index>` - Obtém cor em índice específico
+- [x] `set <palette.pal> <index> <r> <g> <b> [a]` - Define cor
+- [x] `create <output.pal>` - Cria nova paleta
+
 ### Examples
 
 - [x] examples/list-grf - Exemplo de listagem de GRF
@@ -134,6 +174,7 @@
 - [x] examples/test-act - Exemplo de análise de ACT
 - [x] examples/render-act - Renderização de frames de animação ACT+SPR
 - [x] examples/extract-multiple - Exemplo de APIs para GUI ✨ **NOVO!**
+- [x] examples/itemdb-parse - Exemplo de parser de item database ✨ **NOVO!**
 
 ### Build System
 
@@ -173,13 +214,13 @@
 ### Baixa Prioridade
 
 #### Novos Formatos
-- [ ] pkg/pal - Manipulação de paletas externas
-- [ ] pkg/itemdb - Parser de item database
-- [ ] pkg/rsm - Modelos 3D
-- [ ] pkg/rsw - Recursos de mapa
-- [ ] pkg/gat - Dados de altura do mapa
-- [ ] pkg/str - Arquivos de efeito
-- [ ] pkg/lub - Decompilação de scripts Lua
+- [x] pkg/pal - Manipulação de paletas externas ✅
+- [x] pkg/itemdb - Parser de item database ✅
+- [x] pkg/str - Arquivos de efeito ✅
+- [ ] pkg/rsm - Modelos 3D (formato complexo 3D)
+- [ ] pkg/rsw - Recursos de mapa (formato complexo 3D)
+- [ ] pkg/gat - Dados de altura do mapa (formato de mapa)
+- [ ] pkg/lub - Decompilação de scripts Lua (requer descompilador Lua)
 
 #### Aplicações GUI (repositórios separados)
 - [ ] GRF Editor - Editor visual de GRF com Fyne
@@ -197,13 +238,17 @@
     - ✅ Arquivos não-encriptados
     - ✅ Arquivos com DES encryption (flag 0x05)
     - ✅ Arquivos com MIXCRYPT encryption (flag 0x03)
-- ✅ **GRF - Escrita (Criação de GRFs)** ✨ **NOVO!**
+- ✅ **GRF - Escrita (Criação de GRFs)**
   - ✅ Criar GRFs do zero
   - ✅ Adicionar arquivos/diretórios
   - ✅ Compressão zlib automática
   - ✅ **Testado: 100% de integridade** (MD5 verificado)
-- ✅ Parse completo de SPR
-- ✅ Parse completo de ACT
-- ✅ Renderização de ACT frames com suporte a scale, mirror, color tint
+- ✅ **SPR - Parse completo de sprites**
+- ✅ **ACT - Parse completo de animações**
+  - ✅ Renderização com scale, mirror, color tint, rotação
+  - ✅ Geração de sprite sheets
+- ✅ **PAL - Manipulação de paletas externas** ✨ **NOVO!**
+- ✅ **ItemDB - Parser de item database** ✨ **NOVO!**
+- ✅ **STR - Leitura de arquivos de efeito** ✨ **NOVO!**
 - ✅ Export para PNG de sprites e animações
-- ✅ CLI tools funcionais (grf-tool, sprite-tool, grf-create)
+- ✅ CLI tools funcionais (grf-tool, sprite-tool, grf-create, pal-tool)
