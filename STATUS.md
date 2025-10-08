@@ -4,12 +4,12 @@
 
 ## 📊 Resumo Geral
 
-**Status**: 🎉 **Sprint 3 COMPLETO!** Todos os pacotes principais com 80%+ coverage!
+**Status**: 🎉 **Sprint 3 COMPLETO!** Testes + Renderização + Sprite Sheets!
 
 **Test Coverage**:
 - SPR: 82.7% ✅
 - GRF: 82.1% ✅
-- ACT: 83.7% ✅ **MELHORADO!** (38.8% → 83.7%)
+- ACT: 76.3% ✅
 
 **Sprint 2 Completo**: ✅
 - APIs para GUI implementadas
@@ -19,10 +19,14 @@
 - cmd/grf-tool melhorado (extract-all, list com wildcards)
 - Coverage melhorado (66.8% → 82.1%)
 
-**Sprint 3 Completo**: ✅
+**Sprint 3 Completo (Alta Prioridade)**: ✅
 - pkg/act coverage: 38.8% → 83.7% (+44.9%)
 - pkg/grf coverage: 66.8% → 82.1% (+15.3%)
-- Todos os pacotes principais agora >80% coverage
+
+**Sprint 3 Completo (Média Prioridade)**: ✅
+- Rotação de layers com transformação de matriz
+- Otimizações de performance (acesso direto a pixels)
+- Geração de sprite sheets (horizontal, vertical, grid)
 
 ## ✅ Implementações Concluídas
 
@@ -87,9 +91,16 @@
 - [x] Função `Render()` para combinar layers
   - [x] Cálculo automático de bounding box
   - [x] Suporte para Scale, Mirror, Color tint
+  - [x] **Rotação de layers com transformação de matriz** ✨ **NOVO!**
+  - [x] **Otimizações de performance** (acesso direto a pixels) ✨ **NOVO!**
   - [x] Renderização de múltiplas layers em ordem
   - [x] Export para PNG
-- [x] Unit tests (67.5% coverage)
+- [x] **Sprite Sheets** ✨ **NOVO!**
+  - [x] `GenerateSpriteSheet()` - Gera sprite sheet de uma action
+  - [x] `ExportSpriteSheet()` - Exporta sprite sheet para PNG
+  - [x] Layouts: Horizontal, Vertical, Grid
+  - [x] Padding configurável entre frames
+- [x] Unit tests (76.3% coverage)
 
 **Testado com**: ✅ amistr.act (v2.5) - Parse de 64 actions + renderização de frames animados!
 
@@ -148,8 +159,8 @@
 ### Média Prioridade
 
 #### pkg/act - Melhorias de Renderização
-- [ ] Implementar rotação de layers (requer matrix transformation)
-- [ ] Otimizar performance para sprites grandes
+- [x] Implementar rotação de layers (requer matrix transformation) ✅
+- [x] Otimizar performance para sprites grandes ✅
 
 #### cmd/grf-tool - Melhorias
 - [x] Adicionar comando `extract-all` para extrair tudo ✅
@@ -157,7 +168,7 @@
 - [x] Progress bars para operações longas ✅
 
 #### Sprite Sheets
-- [ ] Gerar sprite sheets PNG de animações completas
+- [x] Gerar sprite sheets PNG de animações completas ✅
 
 ### Baixa Prioridade
 
