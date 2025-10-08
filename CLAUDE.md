@@ -45,6 +45,17 @@ Este arquivo contém as diretrizes que devem ser seguidas ao trabalhar com Claud
 - ✅ Foque no resultado, não no processo
 - ❌ Não adicione resumos ou explicações não solicitadas
 
+### Git e Commits
+
+**IMPORTANTE**: Sobre commits e autoria:
+
+- ✅ Use SEMPRE o usuário configurado no repositório local ou global do git
+- ❌ NUNCA adicione `Co-Authored-By: Claude <noreply@anthropic.com>`
+- ❌ NUNCA adicione assinaturas ou co-autoria do Claude
+- ❌ NUNCA adicione "Generated with Claude Code" ou similares
+- ✅ Commits devem ter apenas o autor humano configurado no git
+- ✅ Mensagens de commit devem ser diretas e descritivas
+
 ## 📂 Estrutura de Documentação
 
 ### Onde Encontrar Informações
@@ -101,5 +112,5 @@ Para mais comandos, consulte [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ---
 
-**Última Atualização**: 2025-10-07
+**Última Atualização**: 2025-10-08
 **Para status detalhado do projeto, consulte [STATUS.md](STATUS.md)**
