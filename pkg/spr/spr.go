@@ -415,7 +415,7 @@ func processBgra32(width, height int, rawData []byte) []byte {
 	for y := 0; y < height; y++ {
 		for x := 0; x < width; x++ {
 			// Source: bottom-to-top, ABGR format
-			srcIndex := 4 * ((height - y - 1) * width + x)
+			srcIndex := 4 * ((height-y-1)*width + x)
 
 			// Destination: top-to-bottom, RGBA format
 			dstIndex := 4 * (width*y + x)

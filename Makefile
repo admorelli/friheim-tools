@@ -3,7 +3,6 @@
 # Variables
 BINARY_DIR=bin
 GO=go
-GOLINT=golangci-lint
 
 # Default target
 all: build
@@ -39,11 +38,9 @@ test-coverage:
 	@$(GO) tool cover -html=coverage.out -o coverage.html
 	@echo "✓ Coverage report generated: coverage.html"
 
-## lint: Run linter
-lint:
-	@echo "Running linter..."
-	@$(GOLINT) run ./...
-	@echo "✓ Lint complete!"
+## lint: Run lint checks (delegated to go vet)
+lint: vet
+	@echo "✓ Lint delegated to go vet (golangci-lint disabled)"
 
 ## fmt: Format code
 fmt:

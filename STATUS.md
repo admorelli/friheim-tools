@@ -230,6 +230,12 @@
 
 **Sprint 4: Preparação para Release v0.1.0** - Polimento final antes do primeiro release oficial
 
+- Revisar GoDoc e exemplos das APIs novas (grf ExtractMultiple, pal, itemdb, str)
+- Garantir cobertura ≥81.9% (`make test-coverage`) e linter limpo
+- Atualizar README/STATUS com métricas de release
+- Construir binários via `make clean build` e validar CLIs principais
+- Publicar tag `v0.1.0` com artefatos compilados
+
 ## 📈 Funcionalidades Implementadas
 
 - ✅ **GRF - Leitura (Parse completo)**

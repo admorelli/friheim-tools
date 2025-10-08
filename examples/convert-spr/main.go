@@ -6,7 +6,8 @@
 // 3. Export individual frames to PNG
 //
 // Usage:
-//   go run main.go <sprite.spr>
+//
+//	go run main.go <sprite.spr>
 package main
 
 import (

@@ -454,10 +454,10 @@ func TestParseLine_InvalidCases(t *testing.T) {
 
 func TestParseLine_EquipLV(t *testing.T) {
 	tests := []struct {
-		name     string
-		line     string
-		wantMin  int
-		wantMax  int
+		name    string
+		line    string
+		wantMin int
+		wantMax int
 	}{
 		{
 			name:    "single value",

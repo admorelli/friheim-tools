@@ -220,3 +220,18 @@ go test -coverprofile=coverage.out ./...
 # Ver coverage no browser
 go tool cover -html=coverage.out
 ```
+
+## 🚀 Fluxo de Release (Sprint 4)
+
+1. **Verificar qualidade**  
+   - `make fmt && make vet && make lint` (lint executa `go vet`)  
+   - `make test-coverage` e garantir cobertura ≥81.9%
+2. **Atualizar metadados**  
+   - Ajustar versão em `STATUS.md` e notas de release  
+   - Revisar `README.md` para refletir métricas e funcionalidades do release
+3. **Gerar artefatos**  
+   - `make clean && make build` para binários em `bin/`  
+   - Validar execução dos CLIs principais (`grf-tool`, `sprite-tool`, `grf-create`, `pal-tool`)
+4. **Empacotar e publicar**  
+   - Criar tag `v0.1.0` no Git  
+   - Anexar binários gerados e coverage report (opcional) na publicação

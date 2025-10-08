@@ -164,7 +164,7 @@ func TestDecode_Version10_NoImages(t *testing.T) {
 	buf := new(bytes.Buffer)
 
 	// Write header
-	buf.Write([]byte{'S', 'P'})        // Magic
+	buf.Write([]byte{'S', 'P'})                       // Magic
 	binary.Write(buf, binary.LittleEndian, uint8(0))  // MinorVersion
 	binary.Write(buf, binary.LittleEndian, uint8(1))  // MajorVersion
 	binary.Write(buf, binary.LittleEndian, uint16(0)) // IndexedCount
@@ -183,7 +183,7 @@ func TestDecode_Version21_WithIndexedImage(t *testing.T) {
 	buf := new(bytes.Buffer)
 
 	// Write header
-	buf.Write([]byte{'S', 'P'})        // Magic
+	buf.Write([]byte{'S', 'P'})                       // Magic
 	binary.Write(buf, binary.LittleEndian, uint8(1))  // MinorVersion
 	binary.Write(buf, binary.LittleEndian, uint8(2))  // MajorVersion
 	binary.Write(buf, binary.LittleEndian, uint16(1)) // IndexedCount (1 image)
@@ -229,7 +229,7 @@ func TestDecode_Version20_WithBgraImage(t *testing.T) {
 	buf := new(bytes.Buffer)
 
 	// Write header
-	buf.Write([]byte{'S', 'P'})        // Magic
+	buf.Write([]byte{'S', 'P'})                       // Magic
 	binary.Write(buf, binary.LittleEndian, uint8(0))  // MinorVersion
 	binary.Write(buf, binary.LittleEndian, uint8(2))  // MajorVersion
 	binary.Write(buf, binary.LittleEndian, uint16(0)) // IndexedCount
@@ -300,12 +300,12 @@ func TestSprite_GetImage_Indexed8(t *testing.T) {
 	}
 
 	// Setup palette colors
-	sprite.Palette[0] = 255   // Index 0: White R
-	sprite.Palette[1] = 255   // G
-	sprite.Palette[2] = 255   // B
-	sprite.Palette[3] = 0     // A (transparent)
+	sprite.Palette[0] = 255 // Index 0: White R
+	sprite.Palette[1] = 255 // G
+	sprite.Palette[2] = 255 // B
+	sprite.Palette[3] = 0   // A (transparent)
 
-	sprite.Palette[4] = 255   // Index 1: Red
+	sprite.Palette[4] = 255 // Index 1: Red
 	sprite.Palette[5] = 0
 	sprite.Palette[6] = 0
 	sprite.Palette[7] = 255

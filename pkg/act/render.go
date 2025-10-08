@@ -185,10 +185,10 @@ func applyTransformations(src *image.RGBA, layer *Layer) *image.RGBA {
 
 	// Optimization: if no transformation needed, return source
 	if scaledWidth == width && scaledHeight == height &&
-	   !layer.Mirror &&
-	   layer.Color.R == 255 && layer.Color.G == 255 &&
-	   layer.Color.B == 255 && layer.Color.A == 255 &&
-	   layer.Rotation == 0 {
+		!layer.Mirror &&
+		layer.Color.R == 255 && layer.Color.G == 255 &&
+		layer.Color.B == 255 && layer.Color.A == 255 &&
+		layer.Rotation == 0 {
 		return src
 	}
 
@@ -201,7 +201,7 @@ func applyTransformations(src *image.RGBA, layer *Layer) *image.RGBA {
 
 	// Optimization: Check if color tint is identity (no change)
 	hasColorTint := layer.Color.R != 255 || layer.Color.G != 255 ||
-	                layer.Color.B != 255 || layer.Color.A != 255
+		layer.Color.B != 255 || layer.Color.A != 255
 
 	// Optimization: Direct pixel access via Pix slice for better performance
 	srcPix := src.Pix

@@ -132,10 +132,10 @@ func TestEncode(t *testing.T) {
 
 func TestGetColor(t *testing.T) {
 	p := NewPalette()
-	p.Data[4] = 255  // R
-	p.Data[5] = 128  // G
-	p.Data[6] = 64   // B
-	p.Data[7] = 255  // A
+	p.Data[4] = 255 // R
+	p.Data[5] = 128 // G
+	p.Data[6] = 64  // B
+	p.Data[7] = 255 // A
 
 	tests := []struct {
 		name    string
@@ -283,10 +283,10 @@ func TestGetColorPalette(t *testing.T) {
 
 func TestFromColorPalette(t *testing.T) {
 	goPalette := color.Palette{
-		color.RGBA{R: 0, G: 0, B: 0, A: 0},       // Index 0
-		color.RGBA{R: 255, G: 0, B: 0, A: 255},   // Index 1
-		color.RGBA{R: 0, G: 255, B: 0, A: 255},   // Index 2
-		color.RGBA{R: 0, G: 0, B: 255, A: 255},   // Index 3
+		color.RGBA{R: 0, G: 0, B: 0, A: 0},     // Index 0
+		color.RGBA{R: 255, G: 0, B: 0, A: 255}, // Index 1
+		color.RGBA{R: 0, G: 255, B: 0, A: 255}, // Index 2
+		color.RGBA{R: 0, G: 0, B: 255, A: 255}, // Index 3
 	}
 
 	p := FromColorPalette(goPalette)

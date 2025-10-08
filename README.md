@@ -164,7 +164,41 @@ func main() {
     // Save to file
     f, _ := os.Create("custom.grf")
     defer f.Close()
-    writer.WriteTo(f)
+    if _, err := writer.WriteTo(f); err != nil {
+        log.Fatal(err)
+    }
+}
+```
+
+#### Example 4: Parsing Item Database
+
+```go
+package main
+
+import (
+    "fmt"
+    "log"
+    "os"
+
+    "github.com/zhaori96/ro-toolkit/pkg/itemdb"
+)
+
+func main() {
+    data, err := os.ReadFile("item_db.txt")
+    if err != nil {
+        log.Fatal(err)
+    }
+
+    db, err := itemdb.Parse(data)
+    if err != nil {
+        log.Fatal(err)
+    }
+
+    if item, ok := db.GetByAegisName("Red_Potion"); ok {
+        fmt.Printf("ID %d — %s\n", item.ID, item.Name)
+    }
+
+    fmt.Printf("Total items: %d\n", db.Count())
 }
 ```
 
@@ -184,6 +218,11 @@ sprite-tool extract sprite.spr 0 frame0.png      # Extract specific frame
 # Create GRF archives
 grf-create output.grf file1.txt file2.txt        # From individual files
 grf-create output.grf --dir assets/ data\\       # From directory
+
+# Palette operations
+pal-tool info palette.pal                        # Show palette metadata
+pal-tool get palette.pal 42                      # Read color at index 42
+pal-tool set palette.pal 0 255 0 0 255           # Update color (RGBA)
 ```
 
 ## 📚 Documentation
@@ -197,11 +236,15 @@ grf-create output.grf --dir assets/ data\\       # From directory
 
 ### Test Coverage
 
-| Package | Coverage |
-|---------|----------|
-| pkg/grf | 71.9% |
-| pkg/spr | 82.7% |
-| pkg/act | 38.8% |
+| Scope    | Coverage |
+|----------|----------|
+| Overall  | 81.9%    |
+| pkg/grf  | 82.1%    |
+| pkg/spr  | 82.7%    |
+| pkg/act  | 76.3%    |
+| pkg/pal  | 100.0%   |
+| pkg/itemdb | 99.0%  |
+| pkg/str  | 69.7%    |
 
 ## 🛠️ Development
 
@@ -279,13 +322,13 @@ This project is licensed under the GNU General Public License v3.0 - see the [LI
 - [x] ACT format support (v2.0-2.5)
 - [x] CLI tools (grf-tool, sprite-tool, grf-create)
 - [x] Comprehensive GoDoc documentation
-- [x] Unit tests (71.9% coverage)
+- [x] ExtractMultiple APIs with progress callbacks
+- [x] PAL (palette) format support
+- [x] Item database parser
+- [x] Unit tests (81.9% coverage)
 
-### 🚧 In Progress (v0.2.0)
-- [ ] ExtractMultiple() for batch extraction
-- [ ] Progress callbacks for long operations
-- [ ] PAL (palette) format support
-- [ ] Item database parser
+### 🚧 In Progress (Sprint 4)
+- [ ] Release polish and packaging for v0.1.0
 
 ### 📋 Planned (Future)
 - [ ] Map formats (RSW/GAT/GND)

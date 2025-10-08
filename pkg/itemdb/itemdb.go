@@ -321,24 +321,52 @@ func parseLine(line string) (*Item, error) {
 	return item, nil
 }
 
-// Count returns the total number of items in the database
+// Count returns the total number of items in the database.
+//
+// Example:
+//
+//	db, _ := itemdb.Parse(data)
+//	fmt.Printf("Loaded %d items\n", db.Count())
 func (db *Database) Count() int {
 	return len(db.Items)
 }
 
-// GetByID retrieves an item by its ID
+// GetByID retrieves an item by its ID.
+//
+// Returns the item and a boolean indicating if it was found.
+//
+// Example:
+//
+//	item, ok := db.GetByID(501)
+//	if ok {
+//		fmt.Println("Found:", item.Name)
+//	}
 func (db *Database) GetByID(id int) (*Item, bool) {
 	item, exists := db.Items[id]
 	return item, exists
 }
 
-// GetByAegisName retrieves an item by its AegisName
+// GetByAegisName retrieves an item by its AegisName.
+//
+// Returns the item and a boolean indicating if it was found.
+//
+// Example:
+//
+//	item, ok := db.GetByAegisName("Red_Potion")
+//	if ok {
+//		fmt.Println("Found:", item.Name)
+//	}
 func (db *Database) GetByAegisName(name string) (*Item, bool) {
 	item, exists := db.NameIndex[name]
 	return item, exists
 }
 
-// FindByName finds all items whose Name contains the search string (case-insensitive)
+// FindByName finds all items whose Name contains the search string (case-insensitive).
+//
+// Example:
+//
+//	results := db.FindByName("Potion")
+//	fmt.Printf("Found %d matching items\n", len(results))
 func (db *Database) FindByName(search string) []*Item {
 	search = strings.ToLower(search)
 	results := make([]*Item, 0)
@@ -352,7 +380,12 @@ func (db *Database) FindByName(search string) []*Item {
 	return results
 }
 
-// FindByType finds all items of a specific type
+// FindByType finds all items of a specific type.
+//
+// Example:
+//
+//	weapons := db.FindByType(itemdb.ItemTypeWeapon)
+//	fmt.Printf("Found %d weapons\n", len(weapons))
 func (db *Database) FindByType(itemType ItemType) []*Item {
 	results := make([]*Item, 0)
 
@@ -365,7 +398,15 @@ func (db *Database) FindByType(itemType ItemType) []*Item {
 	return results
 }
 
-// GetAllItems returns all items as a slice
+// GetAllItems returns all items as a slice.
+//
+// The returned slice is a snapshot of the current database contents.
+//
+// Example:
+//
+//	for _, item := range db.GetAllItems() {
+//		fmt.Println(item.Name)
+//	}
 func (db *Database) GetAllItems() []*Item {
 	items := make([]*Item, 0, len(db.Items))
 	for _, item := range db.Items {

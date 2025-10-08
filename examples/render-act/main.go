@@ -6,7 +6,8 @@
 // 3. Export frames as PNG images
 //
 // Usage:
-//   go run main.go <sprite.spr> <sprite.act> [action] [output-dir]
+//
+//	go run main.go <sprite.spr> <sprite.act> [action] [output-dir]
 package main
 
 import (

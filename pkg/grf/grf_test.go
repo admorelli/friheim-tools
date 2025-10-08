@@ -618,8 +618,7 @@ func createTestGRF(t *testing.T) string {
 	}
 	defer outFile.Close()
 
-	err = writer.WriteTo(outFile)
-	if err != nil {
+	if _, err = writer.WriteTo(outFile); err != nil {
 		t.Fatalf("WriteTo() failed: %v", err)
 	}
 

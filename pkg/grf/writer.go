@@ -113,7 +113,8 @@ func (w *Writer) Save(filename string) error {
 	}
 	defer f.Close()
 
-	return w.WriteTo(f)
+	_, err = w.WriteTo(f)
+	return err
 }
 
 // fileData holds information about a file being written to the GRF
@@ -126,8 +127,19 @@ type fileData struct {
 	decompressedSize int32
 }
 
+type countingWriter struct {
+	w io.Writer
+	n int64
+}
+
+func (cw *countingWriter) Write(p []byte) (int, error) {
+	written, err := cw.w.Write(p)
+	cw.n += int64(written)
+	return written, err
+}
+
 // WriteTo writes the GRF to the specified writer
-func (w *Writer) WriteTo(writer io.Writer) error {
+func (w *Writer) WriteTo(writer io.Writer) (int64, error) {
 	// Calculate offsets and compress files
 	filesData := make([]fileData, 0, len(w.entries))
 	currentOffset := int64(HeaderSize)
@@ -136,7 +148,7 @@ func (w *Writer) WriteTo(writer io.Writer) error {
 		// Compress file data
 		compressed, err := compress.CompressZlib(entry.data)
 		if err != nil {
-			return fmt.Errorf("failed to compress file %s: %w", entry.name, err)
+			return 0, fmt.Errorf("failed to compress file %s: %w", entry.name, err)
 		}
 
 		// Calculate aligned size (8-byte alignment)
@@ -158,13 +170,13 @@ func (w *Writer) WriteTo(writer io.Writer) error {
 	// Build file table with correct offsets and sizes
 	fileTable, err := w.buildFileTable(filesData)
 	if err != nil {
-		return fmt.Errorf("failed to build file table: %w", err)
+		return 0, fmt.Errorf("failed to build file table: %w", err)
 	}
 
 	// Compress file table
 	compressedTable, err := compress.CompressZlib(fileTable)
 	if err != nil {
-		return fmt.Errorf("failed to compress file table: %w", err)
+		return 0, fmt.Errorf("failed to compress file table: %w", err)
 	}
 
 	fileTableOffset := currentOffset - int64(HeaderSize)
@@ -186,39 +198,41 @@ func (w *Writer) WriteTo(writer io.Writer) error {
 	binary.LittleEndian.PutUint32(headerData[38:42], uint32(header.FilesCount))
 	binary.LittleEndian.PutUint16(headerData[42:44], uint16(header.Version))
 
-	if _, err := writer.Write(headerData); err != nil {
-		return fmt.Errorf("failed to write header: %w", err)
+	counter := &countingWriter{w: writer}
+
+	if _, err := counter.Write(headerData); err != nil {
+		return 0, fmt.Errorf("failed to write header: %w", err)
 	}
 
 	// Write file data
 	for _, fd := range filesData {
-		if _, err := writer.Write(fd.compressedData); err != nil {
-			return fmt.Errorf("failed to write file data: %w", err)
+		if _, err := counter.Write(fd.compressedData); err != nil {
+			return 0, fmt.Errorf("failed to write file data: %w", err)
 		}
 
 		// Write padding to align to 8 bytes
 		padding := int(fd.alignedSize) - len(fd.compressedData)
 		if padding > 0 {
-			if _, err := writer.Write(make([]byte, padding)); err != nil {
-				return fmt.Errorf("failed to write padding: %w", err)
+			if _, err := counter.Write(make([]byte, padding)); err != nil {
+				return 0, fmt.Errorf("failed to write padding: %w", err)
 			}
 		}
 	}
 
 	// Write file table size
-	if err := binary.Write(writer, binary.LittleEndian, uint32(len(compressedTable))); err != nil {
-		return fmt.Errorf("failed to write compressed table size: %w", err)
+	if err := binary.Write(counter, binary.LittleEndian, uint32(len(compressedTable))); err != nil {
+		return 0, fmt.Errorf("failed to write compressed table size: %w", err)
 	}
-	if err := binary.Write(writer, binary.LittleEndian, uint32(len(fileTable))); err != nil {
-		return fmt.Errorf("failed to write decompressed table size: %w", err)
+	if err := binary.Write(counter, binary.LittleEndian, uint32(len(fileTable))); err != nil {
+		return 0, fmt.Errorf("failed to write decompressed table size: %w", err)
 	}
 
 	// Write compressed file table
-	if _, err := writer.Write(compressedTable); err != nil {
-		return fmt.Errorf("failed to write file table: %w", err)
+	if _, err := counter.Write(compressedTable); err != nil {
+		return 0, fmt.Errorf("failed to write file table: %w", err)
 	}
 
-	return nil
+	return counter.n, nil
 }
 
 // buildFileTable builds the file table binary data

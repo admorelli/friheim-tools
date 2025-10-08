@@ -11,7 +11,7 @@ func createTestSTR() []byte {
 	buf := new(bytes.Buffer)
 
 	// Header
-	buf.Write([]byte("STRM"))                                  // Magic
+	buf.Write([]byte("STRM"))                                 // Magic
 	binary.Write(buf, binary.LittleEndian, uint32(Version14)) // Version
 	binary.Write(buf, binary.LittleEndian, [2]byte{0, 0})     // Reserved
 
@@ -45,19 +45,19 @@ func createTestSTR() []byte {
 }
 
 func writeTestKeyFrame(buf *bytes.Buffer, frame uint32) {
-	binary.Write(buf, binary.LittleEndian, frame)      // Frame
-	binary.Write(buf, binary.LittleEndian, uint32(1))  // Type
-	binary.Write(buf, binary.LittleEndian, [2]float32{0.0, 0.0}) // Position
-	binary.Write(buf, binary.LittleEndian, [8]float32{0, 0, 1, 0, 1, 1, 0, 1}) // UV
+	binary.Write(buf, binary.LittleEndian, frame)                                          // Frame
+	binary.Write(buf, binary.LittleEndian, uint32(1))                                      // Type
+	binary.Write(buf, binary.LittleEndian, [2]float32{0.0, 0.0})                           // Position
+	binary.Write(buf, binary.LittleEndian, [8]float32{0, 0, 1, 0, 1, 1, 0, 1})             // UV
 	binary.Write(buf, binary.LittleEndian, [8]float32{-50, -50, 50, -50, 50, 50, -50, 50}) // XY
-	binary.Write(buf, binary.LittleEndian, float32(0))  // TexID
-	binary.Write(buf, binary.LittleEndian, uint32(0))   // AnimType
-	binary.Write(buf, binary.LittleEndian, float32(0))  // AnimDelay
-	binary.Write(buf, binary.LittleEndian, float32(0))  // Angle
-	binary.Write(buf, binary.LittleEndian, [4]float32{1, 1, 1, 1}) // Color (RGBA)
-	binary.Write(buf, binary.LittleEndian, uint32(5))   // SrcAlpha
-	binary.Write(buf, binary.LittleEndian, uint32(6))   // DestAlpha
-	binary.Write(buf, binary.LittleEndian, uint32(0))   // MTPreset
+	binary.Write(buf, binary.LittleEndian, float32(0))                                     // TexID
+	binary.Write(buf, binary.LittleEndian, uint32(0))                                      // AnimType
+	binary.Write(buf, binary.LittleEndian, float32(0))                                     // AnimDelay
+	binary.Write(buf, binary.LittleEndian, float32(0))                                     // Angle
+	binary.Write(buf, binary.LittleEndian, [4]float32{1, 1, 1, 1})                         // Color (RGBA)
+	binary.Write(buf, binary.LittleEndian, uint32(5))                                      // SrcAlpha
+	binary.Write(buf, binary.LittleEndian, uint32(6))                                      // DestAlpha
+	binary.Write(buf, binary.LittleEndian, uint32(0))                                      // MTPreset
 }
 
 func TestDecode(t *testing.T) {

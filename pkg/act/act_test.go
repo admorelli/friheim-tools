@@ -148,20 +148,20 @@ func TestDecode_Version25_OneActionOneFrame(t *testing.T) {
 	binary.Write(buf, binary.LittleEndian, int32(1)) // 1 layer
 
 	// Write layer (v2.5)
-	binary.Write(buf, binary.LittleEndian, int32(10))  // OffsetX
-	binary.Write(buf, binary.LittleEndian, int32(20))  // OffsetY
-	binary.Write(buf, binary.LittleEndian, int32(0))   // SpriteIndex
-	binary.Write(buf, binary.LittleEndian, int32(0))   // Mirror (false)
-	binary.Write(buf, binary.LittleEndian, uint8(255)) // Color.R
-	binary.Write(buf, binary.LittleEndian, uint8(255)) // Color.G
-	binary.Write(buf, binary.LittleEndian, uint8(255)) // Color.B
-	binary.Write(buf, binary.LittleEndian, uint8(255)) // Color.A
-	binary.Write(buf, binary.LittleEndian, float32(1.0))           // ScaleX
-	binary.Write(buf, binary.LittleEndian, float32(1.0))           // ScaleY
-	binary.Write(buf, binary.LittleEndian, int32(0))               // Rotation
+	binary.Write(buf, binary.LittleEndian, int32(10))                 // OffsetX
+	binary.Write(buf, binary.LittleEndian, int32(20))                 // OffsetY
+	binary.Write(buf, binary.LittleEndian, int32(0))                  // SpriteIndex
+	binary.Write(buf, binary.LittleEndian, int32(0))                  // Mirror (false)
+	binary.Write(buf, binary.LittleEndian, uint8(255))                // Color.R
+	binary.Write(buf, binary.LittleEndian, uint8(255))                // Color.G
+	binary.Write(buf, binary.LittleEndian, uint8(255))                // Color.B
+	binary.Write(buf, binary.LittleEndian, uint8(255))                // Color.A
+	binary.Write(buf, binary.LittleEndian, float32(1.0))              // ScaleX
+	binary.Write(buf, binary.LittleEndian, float32(1.0))              // ScaleY
+	binary.Write(buf, binary.LittleEndian, int32(0))                  // Rotation
 	binary.Write(buf, binary.LittleEndian, int32(SpriteTypeIndexed8)) // SpriteType
-	binary.Write(buf, binary.LittleEndian, int32(64))              // Width
-	binary.Write(buf, binary.LittleEndian, int32(64))              // Height
+	binary.Write(buf, binary.LittleEndian, int32(64))                 // Width
+	binary.Write(buf, binary.LittleEndian, int32(64))                 // Height
 
 	// Sound ID (v2.0+)
 	binary.Write(buf, binary.LittleEndian, int32(-1)) // No sound
@@ -227,29 +227,29 @@ func TestDecode_Version20_TwoLayers(t *testing.T) {
 	binary.Write(buf, binary.LittleEndian, int32(2))
 
 	// Layer 1
-	binary.Write(buf, binary.LittleEndian, int32(0))   // OffsetX
-	binary.Write(buf, binary.LittleEndian, int32(0))   // OffsetY
-	binary.Write(buf, binary.LittleEndian, int32(0))   // SpriteIndex
-	binary.Write(buf, binary.LittleEndian, int32(0))   // Mirror
-	binary.Write(buf, binary.LittleEndian, uint8(255)) // Color.R
-	binary.Write(buf, binary.LittleEndian, uint8(0))   // Color.G
-	binary.Write(buf, binary.LittleEndian, uint8(0))   // Color.B
-	binary.Write(buf, binary.LittleEndian, uint8(255)) // Color.A
-	binary.Write(buf, binary.LittleEndian, float32(1.5))           // ScaleX (also ScaleY in v2.0)
-	binary.Write(buf, binary.LittleEndian, int32(45))              // Rotation
+	binary.Write(buf, binary.LittleEndian, int32(0))                // OffsetX
+	binary.Write(buf, binary.LittleEndian, int32(0))                // OffsetY
+	binary.Write(buf, binary.LittleEndian, int32(0))                // SpriteIndex
+	binary.Write(buf, binary.LittleEndian, int32(0))                // Mirror
+	binary.Write(buf, binary.LittleEndian, uint8(255))              // Color.R
+	binary.Write(buf, binary.LittleEndian, uint8(0))                // Color.G
+	binary.Write(buf, binary.LittleEndian, uint8(0))                // Color.B
+	binary.Write(buf, binary.LittleEndian, uint8(255))              // Color.A
+	binary.Write(buf, binary.LittleEndian, float32(1.5))            // ScaleX (also ScaleY in v2.0)
+	binary.Write(buf, binary.LittleEndian, int32(45))               // Rotation
 	binary.Write(buf, binary.LittleEndian, int32(SpriteTypeBgra32)) // SpriteType
 
 	// Layer 2
-	binary.Write(buf, binary.LittleEndian, int32(10))  // OffsetX
-	binary.Write(buf, binary.LittleEndian, int32(20))  // OffsetY
-	binary.Write(buf, binary.LittleEndian, int32(1))   // SpriteIndex
-	binary.Write(buf, binary.LittleEndian, int32(1))   // Mirror (true)
-	binary.Write(buf, binary.LittleEndian, uint8(0))   // Color.R
-	binary.Write(buf, binary.LittleEndian, uint8(255)) // Color.G
-	binary.Write(buf, binary.LittleEndian, uint8(0))   // Color.B
-	binary.Write(buf, binary.LittleEndian, uint8(128)) // Color.A
-	binary.Write(buf, binary.LittleEndian, float32(2.0))           // ScaleX
-	binary.Write(buf, binary.LittleEndian, int32(90))              // Rotation
+	binary.Write(buf, binary.LittleEndian, int32(10))                 // OffsetX
+	binary.Write(buf, binary.LittleEndian, int32(20))                 // OffsetY
+	binary.Write(buf, binary.LittleEndian, int32(1))                  // SpriteIndex
+	binary.Write(buf, binary.LittleEndian, int32(1))                  // Mirror (true)
+	binary.Write(buf, binary.LittleEndian, uint8(0))                  // Color.R
+	binary.Write(buf, binary.LittleEndian, uint8(255))                // Color.G
+	binary.Write(buf, binary.LittleEndian, uint8(0))                  // Color.B
+	binary.Write(buf, binary.LittleEndian, uint8(128))                // Color.A
+	binary.Write(buf, binary.LittleEndian, float32(2.0))              // ScaleX
+	binary.Write(buf, binary.LittleEndian, int32(90))                 // Rotation
 	binary.Write(buf, binary.LittleEndian, int32(SpriteTypeIndexed8)) // SpriteType
 
 	// Sound ID (v2.0+)
@@ -315,7 +315,7 @@ func TestDecode_Version22_WithAnimationSpeed(t *testing.T) {
 	binary.Write(buf, binary.LittleEndian, int32(1))
 	reserved := make([]byte, 32)
 	buf.Write(reserved)
-	binary.Write(buf, binary.LittleEndian, int32(0)) // No layers
+	binary.Write(buf, binary.LittleEndian, int32(0))  // No layers
 	binary.Write(buf, binary.LittleEndian, int32(-1)) // No sound
 
 	// Action 2 with 1 frame, no layers
@@ -328,8 +328,8 @@ func TestDecode_Version22_WithAnimationSpeed(t *testing.T) {
 	binary.Write(buf, binary.LittleEndian, int32(0)) // No sound files
 
 	// Animation speeds (v2.2+)
-	binary.Write(buf, binary.LittleEndian, float32(4.0))  // Action 1 speed
-	binary.Write(buf, binary.LittleEndian, float32(8.5))  // Action 2 speed
+	binary.Write(buf, binary.LittleEndian, float32(4.0)) // Action 1 speed
+	binary.Write(buf, binary.LittleEndian, float32(8.5)) // Action 2 speed
 
 	anim, err := Decode(buf.Bytes())
 	if err != nil {
@@ -367,7 +367,7 @@ func TestDecode_Version21_WithSoundFiles(t *testing.T) {
 	binary.Write(buf, binary.LittleEndian, int32(1))
 	reserved := make([]byte, 32)
 	buf.Write(reserved)
-	binary.Write(buf, binary.LittleEndian, int32(0)) // No layers
+	binary.Write(buf, binary.LittleEndian, int32(0))  // No layers
 	binary.Write(buf, binary.LittleEndian, int32(-1)) // No sound
 
 	// Sound files (v2.1+)
@@ -483,8 +483,8 @@ func createTestSprite() *spr.Sprite {
 	binary.Write(buf, binary.LittleEndian, uint16(4)) // Height
 
 	// RLE compressed data (all pixels = 0)
-	buf.WriteByte(0) // pixel 0
-	buf.WriteByte(0) // length 0 (means 1 pixel)
+	buf.WriteByte(0)  // pixel 0
+	buf.WriteByte(0)  // length 0 (means 1 pixel)
 	buf.WriteByte(15) // skip 15 pixels (total 16 pixels = 4x4)
 	buf.WriteByte(0)  // length 0
 
