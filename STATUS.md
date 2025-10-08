@@ -4,12 +4,12 @@
 
 ## 📊 Resumo Geral
 
-**Status**: 🎉 **Sprint 2 COMPLETO!** APIs para GUI implementadas com progress callbacks!
+**Status**: 🎉 **Sprint 3 COMPLETO!** Todos os pacotes principais com 80%+ coverage!
 
 **Test Coverage**:
 - SPR: 82.7% ✅
-- GRF: 82.1% ✅ **MELHORADO!** (74.2% → 82.1%)
-- ACT: 38.8%
+- GRF: 82.1% ✅
+- ACT: 83.7% ✅ **MELHORADO!** (38.8% → 83.7%)
 
 **Sprint 2 Completo**: ✅
 - APIs para GUI implementadas
@@ -18,6 +18,11 @@
 - GetInfo() para estatísticas
 - cmd/grf-tool melhorado (extract-all, list com wildcards)
 - Coverage melhorado (66.8% → 82.1%)
+
+**Sprint 3 Completo**: ✅
+- pkg/act coverage: 38.8% → 83.7% (+44.9%)
+- pkg/grf coverage: 66.8% → 82.1% (+15.3%)
+- Todos os pacotes principais agora >80% coverage
 
 ## ✅ Implementações Concluídas
 
@@ -137,7 +142,7 @@
 ### Alta Prioridade
 
 #### Melhorar Coverage de Testes (Sprint 3)
-- [ ] pkg/act: 38.8% → 80%+ coverage
+- [x] pkg/act: 38.8% → 80%+ coverage ✅ (agora em 83.7%)
 - [x] pkg/grf: 74.2% → 80%+ coverage ✅ (agora em 82.1%)
 
 ### Média Prioridade
@@ -171,7 +176,7 @@
 
 ## 🎯 Próximo Objetivo
 
-**Sprint 3: Melhorar Coverage de Testes** - Aumentar cobertura de testes para 80%+ nos pacotes principais
+**Sprint 4: Preparação para Release v0.1.0** - Polimento final antes do primeiro release oficial
 
 ## 📈 Funcionalidades Implementadas
 

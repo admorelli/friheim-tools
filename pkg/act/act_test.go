@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"encoding/binary"
 	"testing"
+
+	"github.com/zhaori96/ro-toolkit/pkg/spr"
 )
 
 func TestHeader_IsValid(t *testing.T) {
@@ -295,6 +297,110 @@ func TestDecode_Version20_TwoLayers(t *testing.T) {
 	}
 }
 
+func TestDecode_Version22_WithAnimationSpeed(t *testing.T) {
+	buf := new(bytes.Buffer)
+
+	// Write header (v2.2)
+	buf.Write([]byte{'A', 'C'})                       // Magic
+	binary.Write(buf, binary.LittleEndian, uint8(2))  // MinorVersion (2.2)
+	binary.Write(buf, binary.LittleEndian, uint8(2))  // MajorVersion
+	binary.Write(buf, binary.LittleEndian, uint16(2)) // ActionCount (2 actions)
+
+	// Pad to 16 bytes
+	for buf.Len() < 16 {
+		buf.WriteByte(0)
+	}
+
+	// Action 1 with 1 frame, no layers
+	binary.Write(buf, binary.LittleEndian, int32(1))
+	reserved := make([]byte, 32)
+	buf.Write(reserved)
+	binary.Write(buf, binary.LittleEndian, int32(0)) // No layers
+	binary.Write(buf, binary.LittleEndian, int32(-1)) // No sound
+
+	// Action 2 with 1 frame, no layers
+	binary.Write(buf, binary.LittleEndian, int32(1))
+	buf.Write(reserved)
+	binary.Write(buf, binary.LittleEndian, int32(0))
+	binary.Write(buf, binary.LittleEndian, int32(-1))
+
+	// Sound files (v2.1+) - required before animation speeds
+	binary.Write(buf, binary.LittleEndian, int32(0)) // No sound files
+
+	// Animation speeds (v2.2+)
+	binary.Write(buf, binary.LittleEndian, float32(4.0))  // Action 1 speed
+	binary.Write(buf, binary.LittleEndian, float32(8.5))  // Action 2 speed
+
+	anim, err := Decode(buf.Bytes())
+	if err != nil {
+		t.Fatalf("Decode() unexpected error: %v", err)
+	}
+
+	if len(anim.Actions) != 2 {
+		t.Fatalf("Expected 2 actions, got %d", len(anim.Actions))
+	}
+
+	if anim.Actions[0].AnimationSpeed != 4.0 {
+		t.Errorf("Action 0 speed = %.1f, want 4.0", anim.Actions[0].AnimationSpeed)
+	}
+
+	if anim.Actions[1].AnimationSpeed != 8.5 {
+		t.Errorf("Action 1 speed = %.1f, want 8.5", anim.Actions[1].AnimationSpeed)
+	}
+}
+
+func TestDecode_Version21_WithSoundFiles(t *testing.T) {
+	buf := new(bytes.Buffer)
+
+	// Write header (v2.1)
+	buf.Write([]byte{'A', 'C'})                       // Magic
+	binary.Write(buf, binary.LittleEndian, uint8(1))  // MinorVersion (2.1)
+	binary.Write(buf, binary.LittleEndian, uint8(2))  // MajorVersion
+	binary.Write(buf, binary.LittleEndian, uint16(1)) // ActionCount
+
+	// Pad to 16 bytes
+	for buf.Len() < 16 {
+		buf.WriteByte(0)
+	}
+
+	// Action with 1 frame, no layers
+	binary.Write(buf, binary.LittleEndian, int32(1))
+	reserved := make([]byte, 32)
+	buf.Write(reserved)
+	binary.Write(buf, binary.LittleEndian, int32(0)) // No layers
+	binary.Write(buf, binary.LittleEndian, int32(-1)) // No sound
+
+	// Sound files (v2.1+)
+	binary.Write(buf, binary.LittleEndian, int32(2)) // 2 sound files
+
+	// Sound file 1: "hit.wav" (40 bytes, null-terminated)
+	soundName1 := make([]byte, 40)
+	copy(soundName1, "hit.wav")
+	buf.Write(soundName1)
+
+	// Sound file 2: "walk.wav"
+	soundName2 := make([]byte, 40)
+	copy(soundName2, "walk.wav")
+	buf.Write(soundName2)
+
+	anim, err := Decode(buf.Bytes())
+	if err != nil {
+		t.Fatalf("Decode() unexpected error: %v", err)
+	}
+
+	if len(anim.SoundFiles) != 2 {
+		t.Fatalf("Expected 2 sound files, got %d", len(anim.SoundFiles))
+	}
+
+	if anim.SoundFiles[0] != "hit.wav" {
+		t.Errorf("Sound file 0 = %q, want %q", anim.SoundFiles[0], "hit.wav")
+	}
+
+	if anim.SoundFiles[1] != "walk.wav" {
+		t.Errorf("Sound file 1 = %q, want %q", anim.SoundFiles[1], "walk.wav")
+	}
+}
+
 func TestDecode_Version23_WithAnchors(t *testing.T) {
 	buf := new(bytes.Buffer)
 
@@ -358,6 +464,261 @@ func TestDecode_Version23_WithAnchors(t *testing.T) {
 	if anchor2.OffsetX != -5 || anchor2.OffsetY != -10 {
 		t.Errorf("Anchor2 offset = (%d, %d), want (-5, -10)",
 			anchor2.OffsetX, anchor2.OffsetY)
+	}
+}
+
+// createTestSprite creates a simple sprite for testing
+func createTestSprite() *spr.Sprite {
+	buf := new(bytes.Buffer)
+
+	// SPR header
+	buf.Write([]byte{'S', 'P'})                       // Magic
+	binary.Write(buf, binary.LittleEndian, uint8(1))  // MinorVersion
+	binary.Write(buf, binary.LittleEndian, uint8(2))  // MajorVersion
+	binary.Write(buf, binary.LittleEndian, uint16(1)) // IndexedCount
+	binary.Write(buf, binary.LittleEndian, uint16(0)) // BgraCount
+
+	// Indexed image (4x4)
+	binary.Write(buf, binary.LittleEndian, uint16(4)) // Width
+	binary.Write(buf, binary.LittleEndian, uint16(4)) // Height
+
+	// RLE compressed data (all pixels = 0)
+	buf.WriteByte(0) // pixel 0
+	buf.WriteByte(0) // length 0 (means 1 pixel)
+	buf.WriteByte(15) // skip 15 pixels (total 16 pixels = 4x4)
+	buf.WriteByte(0)  // length 0
+
+	// Palette (256 colors * 4 bytes RGBA)
+	palette := make([]byte, 1024)
+	// First color: red
+	palette[0] = 255 // R
+	palette[1] = 0   // G
+	palette[2] = 0   // B
+	palette[3] = 255 // A
+	buf.Write(palette)
+
+	sprite, _ := spr.Decode(buf.Bytes())
+	return sprite
+}
+
+func TestRender_InvalidActionIndex(t *testing.T) {
+	anim := &Animation{
+		Actions: []Action{
+			{Frames: []Frame{{}}},
+		},
+	}
+	sprite := createTestSprite()
+
+	_, err := anim.Render(sprite, -1, 0)
+	if err == nil {
+		t.Error("Expected error for negative action index")
+	}
+
+	_, err = anim.Render(sprite, 99, 0)
+	if err == nil {
+		t.Error("Expected error for out of range action index")
+	}
+}
+
+func TestRender_InvalidFrameIndex(t *testing.T) {
+	anim := &Animation{
+		Actions: []Action{
+			{Frames: []Frame{{}}},
+		},
+	}
+	sprite := createTestSprite()
+
+	_, err := anim.Render(sprite, 0, -1)
+	if err == nil {
+		t.Error("Expected error for negative frame index")
+	}
+
+	_, err = anim.Render(sprite, 0, 99)
+	if err == nil {
+		t.Error("Expected error for out of range frame index")
+	}
+}
+
+func TestRender_EmptyFrame(t *testing.T) {
+	anim := &Animation{
+		Actions: []Action{
+			{Frames: []Frame{{Layers: []Layer{}}}},
+		},
+	}
+	sprite := createTestSprite()
+
+	img, err := anim.Render(sprite, 0, 0)
+	if err != nil {
+		t.Errorf("Render() unexpected error: %v", err)
+	}
+
+	if img == nil {
+		t.Error("Render() returned nil image")
+	}
+
+	bounds := img.Bounds()
+	if bounds.Dx() != 1 || bounds.Dy() != 1 {
+		t.Errorf("Empty frame should return 1x1 image, got %dx%d", bounds.Dx(), bounds.Dy())
+	}
+}
+
+func TestRender_SingleLayer(t *testing.T) {
+	anim := &Animation{
+		Actions: []Action{
+			{
+				Frames: []Frame{
+					{
+						Layers: []Layer{
+							{
+								OffsetX:     0,
+								OffsetY:     0,
+								SpriteIndex: 0,
+								Mirror:      false,
+								Color:       Color{R: 255, G: 255, B: 255, A: 255},
+								ScaleX:      1.0,
+								ScaleY:      1.0,
+								Rotation:    0,
+								SpriteType:  SpriteTypeIndexed8,
+								Width:       4,
+								Height:      4,
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+	sprite := createTestSprite()
+
+	img, err := anim.Render(sprite, 0, 0)
+	if err != nil {
+		t.Errorf("Render() unexpected error: %v", err)
+	}
+
+	if img == nil {
+		t.Error("Render() returned nil image")
+	}
+
+	bounds := img.Bounds()
+	if bounds.Dx() <= 0 || bounds.Dy() <= 0 {
+		t.Errorf("Rendered image has invalid size: %dx%d", bounds.Dx(), bounds.Dy())
+	}
+}
+
+func TestRender_MultipleLayers(t *testing.T) {
+	anim := &Animation{
+		Actions: []Action{
+			{
+				Frames: []Frame{
+					{
+						Layers: []Layer{
+							{
+								OffsetX:     -10,
+								OffsetY:     -10,
+								SpriteIndex: 0,
+								Mirror:      false,
+								Color:       Color{R: 255, G: 0, B: 0, A: 255},
+								ScaleX:      1.0,
+								ScaleY:      1.0,
+								SpriteType:  SpriteTypeIndexed8,
+								Width:       4,
+								Height:      4,
+							},
+							{
+								OffsetX:     10,
+								OffsetY:     10,
+								SpriteIndex: 0,
+								Mirror:      true,
+								Color:       Color{R: 0, G: 255, B: 0, A: 128},
+								ScaleX:      2.0,
+								ScaleY:      2.0,
+								SpriteType:  SpriteTypeIndexed8,
+								Width:       4,
+								Height:      4,
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+	sprite := createTestSprite()
+
+	img, err := anim.Render(sprite, 0, 0)
+	if err != nil {
+		t.Errorf("Render() unexpected error: %v", err)
+	}
+
+	if img == nil {
+		t.Error("Render() returned nil image")
+	}
+}
+
+func TestRender_InvalidSpriteIndex(t *testing.T) {
+	anim := &Animation{
+		Actions: []Action{
+			{
+				Frames: []Frame{
+					{
+						Layers: []Layer{
+							{
+								SpriteIndex: 999, // Invalid index
+								Width:       4,
+								Height:      4,
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+	sprite := createTestSprite()
+
+	// Should not error, but skip invalid layer
+	img, err := anim.Render(sprite, 0, 0)
+	if err != nil {
+		t.Errorf("Render() unexpected error: %v", err)
+	}
+
+	if img == nil {
+		t.Error("Render() should return image even with invalid layers")
+	}
+}
+
+func TestRender_WithScaleAndMirror(t *testing.T) {
+	anim := &Animation{
+		Actions: []Action{
+			{
+				Frames: []Frame{
+					{
+						Layers: []Layer{
+							{
+								OffsetX:     0,
+								OffsetY:     0,
+								SpriteIndex: 0,
+								Mirror:      true,
+								ScaleX:      2.5,
+								ScaleY:      1.5,
+								Color:       Color{R: 255, G: 255, B: 255, A: 255},
+								SpriteType:  SpriteTypeIndexed8,
+								Width:       4,
+								Height:      4,
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+	sprite := createTestSprite()
+
+	img, err := anim.Render(sprite, 0, 0)
+	if err != nil {
+		t.Errorf("Render() unexpected error: %v", err)
+	}
+
+	if img == nil {
+		t.Error("Render() returned nil image")
 	}
 }
 
