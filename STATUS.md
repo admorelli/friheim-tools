@@ -95,9 +95,10 @@
 ### CLI Tools
 
 #### cmd/grf-tool
-- [x] `list <grf-file>` - Lista todos os arquivos
+- [x] `list <grf-file> [pattern]` - Lista arquivos (com filtro wildcard opcional) ✨ **MELHORADO!**
 - [x] `extract <grf-file> <file> [output]` - Extrai arquivo específico
-- [x] `info <grf-file>` - Mostra informações do archive
+- [x] `extract-all <grf-file> [outdir]` - Extrai todos os arquivos com progress bar ✨ **NOVO!**
+- [x] `info <grf-file>` - Mostra informações do archive (usando GetInfo()) ✨ **MELHORADO!**
 
 #### cmd/sprite-tool
 - [x] `info <sprite.spr>` - Mostra informações do sprite
@@ -145,9 +146,9 @@
 - [ ] Otimizar performance para sprites grandes
 
 #### cmd/grf-tool - Melhorias
-- [ ] Adicionar comando `extract-all` para extrair tudo
-- [ ] Adicionar filtros/wildcards no `list`
-- [ ] Progress bars para operações longas
+- [x] Adicionar comando `extract-all` para extrair tudo ✅
+- [x] Adicionar filtros/wildcards no `list` ✅
+- [x] Progress bars para operações longas ✅
 
 #### Sprite Sheets
 - [ ] Gerar sprite sheets PNG de animações completas
