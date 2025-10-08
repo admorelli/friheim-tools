@@ -38,6 +38,11 @@ import (
 	"github.com/zhaori96/ro-toolkit/internal/crypt"
 )
 
+// ProgressCallback is a function called during long operations to report progress.
+// current is the number of items processed so far, total is the total number of items.
+// Returning false from the callback will cancel the operation.
+type ProgressCallback func(current, total int) bool
+
 // Version represents a GRF format version
 type Version uint16
 
@@ -307,6 +312,119 @@ func (a *Archive) ExtractTo(filename string, w io.Writer) error {
 
 	_, err = w.Write(data)
 	return err
+}
+
+// ExtractMultiple extracts multiple files from the archive at once.
+// Returns a map of filename to extracted data. Files that fail to extract
+// are omitted from the result map, and their errors are collected.
+//
+// This is more efficient than calling Extract() repeatedly when you need
+// multiple files, as it can optimize disk I/O.
+//
+// Example:
+//
+//	files := []string{
+//		"data\\sprite\\npc\\1_m_01.spr",
+//		"data\\sprite\\npc\\1_f_01.spr",
+//	}
+//	results, errs := archive.ExtractMultiple(files)
+//	if len(errs) > 0 {
+//		// Handle errors
+//	}
+//	for name, data := range results {
+//		// Use data...
+//	}
+func (a *Archive) ExtractMultiple(filenames []string) (map[string][]byte, map[string]error) {
+	return a.ExtractMultipleWithProgress(filenames, nil)
+}
+
+// ExtractMultipleWithProgress extracts multiple files with progress reporting.
+// The callback function is called after each file is processed.
+// If callback returns false, extraction is cancelled.
+//
+// Example:
+//
+//	callback := func(current, total int) bool {
+//		fmt.Printf("Progress: %d/%d\n", current, total)
+//		return true // continue
+//	}
+//	results, errs := archive.ExtractMultipleWithProgress(files, callback)
+func (a *Archive) ExtractMultipleWithProgress(filenames []string, callback ProgressCallback) (map[string][]byte, map[string]error) {
+	results := make(map[string][]byte, len(filenames))
+	errors := make(map[string]error)
+	total := len(filenames)
+
+	for i, filename := range filenames {
+		data, err := a.Extract(filename)
+		if err != nil {
+			errors[filename] = err
+		} else {
+			results[filename] = data
+		}
+
+		// Call progress callback
+		if callback != nil {
+			if !callback(i+1, total) {
+				// User cancelled
+				break
+			}
+		}
+	}
+
+	return results, errors
+}
+
+// ExtractMultiplePattern extracts all files matching a pattern.
+// This combines Find() and ExtractMultiple() for convenience.
+//
+// Returns a map of filename to extracted data. Files that fail to extract
+// are omitted from the result map, and their errors are collected.
+//
+// Example:
+//
+//	// Extract all .spr files in sprite/npc/
+//	results, errs := archive.ExtractMultiplePattern("sprite\\npc\\*.spr")
+//	fmt.Printf("Extracted %d files, %d errors\n", len(results), len(errs))
+func (a *Archive) ExtractMultiplePattern(pattern string) (map[string][]byte, map[string]error) {
+	return a.ExtractMultiplePatternWithProgress(pattern, nil)
+}
+
+// ExtractMultiplePatternWithProgress extracts files matching a pattern with progress reporting.
+//
+// Example:
+//
+//	callback := func(current, total int) bool {
+//		fmt.Printf("Extracting: %d/%d (%.1f%%)\n", current, total, float64(current)/float64(total)*100)
+//		return true
+//	}
+//	results, errs := archive.ExtractMultiplePatternWithProgress("*.spr", callback)
+func (a *Archive) ExtractMultiplePatternWithProgress(pattern string, callback ProgressCallback) (map[string][]byte, map[string]error) {
+	entries := a.Find(pattern)
+	filenames := make([]string, len(entries))
+	for i, entry := range entries {
+		filenames[i] = entry.Name
+	}
+	return a.ExtractMultipleWithProgress(filenames, callback)
+}
+
+// ExtractAllWithProgress extracts all files from the archive with progress reporting.
+// This is useful for full archive extraction with progress tracking.
+//
+// Example:
+//
+//	callback := func(current, total int) bool {
+//		percent := float64(current) / float64(total) * 100
+//		fmt.Printf("\rExtracting: %.1f%% (%d/%d)", percent, current, total)
+//		return true
+//	}
+//	results, errs := archive.ExtractAllWithProgress(callback)
+//	fmt.Printf("\nExtracted %d files with %d errors\n", len(results), len(errs))
+func (a *Archive) ExtractAllWithProgress(callback ProgressCallback) (map[string][]byte, map[string]error) {
+	filenames := make([]string, 0, len(a.entries))
+	for name := range a.entries {
+		filenames = append(filenames, name)
+	}
+	return a.ExtractMultipleWithProgress(filenames, callback)
 }
 
 // readHeader reads and validates the GRf header

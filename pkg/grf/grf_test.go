@@ -375,6 +375,223 @@ func TestClose(t *testing.T) {
 	// This is expected behavior from os.File.Close()
 }
 
+// TestExtractMultiple tests extracting multiple files at once
+func TestExtractMultiple(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	// Test extracting multiple existing files
+	files := []string{"test.txt", "data.txt"}
+	results, errors := archive.ExtractMultiple(files)
+
+	if len(errors) != 0 {
+		t.Errorf("Expected 0 errors, got %d", len(errors))
+	}
+
+	if len(results) != 2 {
+		t.Errorf("Expected 2 results, got %d", len(results))
+	}
+
+	// Verify content
+	if string(results["test.txt"]) != "Hello, GRF!" {
+		t.Errorf("Unexpected content for test.txt")
+	}
+
+	if string(results["data.txt"]) != "Test data content" {
+		t.Errorf("Unexpected content for data.txt")
+	}
+
+	// Test with non-existent file
+	files = []string{"test.txt", "nonexistent.txt"}
+	results, errors = archive.ExtractMultiple(files)
+
+	if len(errors) != 1 {
+		t.Errorf("Expected 1 error, got %d", len(errors))
+	}
+
+	if len(results) != 1 {
+		t.Errorf("Expected 1 result, got %d", len(results))
+	}
+
+	if _, ok := errors["nonexistent.txt"]; !ok {
+		t.Error("Expected error for nonexistent.txt")
+	}
+}
+
+// TestExtractMultipleWithProgress tests progress callback functionality
+func TestExtractMultipleWithProgress(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	// Test progress callback
+	files := []string{"test.txt", "data.txt"}
+	callCount := 0
+	expectedCalls := 2
+
+	callback := func(current, total int) bool {
+		callCount++
+		if current > total {
+			t.Errorf("Current (%d) should not exceed total (%d)", current, total)
+		}
+		if total != expectedCalls {
+			t.Errorf("Expected total %d, got %d", expectedCalls, total)
+		}
+		return true // continue
+	}
+
+	results, errors := archive.ExtractMultipleWithProgress(files, callback)
+
+	if len(errors) != 0 {
+		t.Errorf("Expected 0 errors, got %d", len(errors))
+	}
+
+	if len(results) != 2 {
+		t.Errorf("Expected 2 results, got %d", len(results))
+	}
+
+	if callCount != expectedCalls {
+		t.Errorf("Expected %d callback calls, got %d", expectedCalls, callCount)
+	}
+
+	// Test cancellation
+	files = []string{"test.txt", "data.txt"}
+	callCount = 0
+
+	cancelCallback := func(current, total int) bool {
+		callCount++
+		return current < 1 // cancel after first file
+	}
+
+	results, _ = archive.ExtractMultipleWithProgress(files, cancelCallback)
+
+	if len(results) != 1 {
+		t.Errorf("Expected 1 result (cancelled after first), got %d", len(results))
+	}
+
+	if callCount != 1 {
+		t.Errorf("Expected 1 callback call before cancellation, got %d", callCount)
+	}
+}
+
+// TestExtractMultiplePattern tests pattern-based multiple extraction
+func TestExtractMultiplePattern(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	// Test extracting all .txt files
+	results, errors := archive.ExtractMultiplePattern("*.txt")
+
+	if len(errors) != 0 {
+		t.Errorf("Expected 0 errors, got %d", len(errors))
+	}
+
+	if len(results) != 2 {
+		t.Errorf("Expected 2 results, got %d", len(results))
+	}
+
+	// Test with no matches
+	results, errors = archive.ExtractMultiplePattern("*.spr")
+
+	if len(errors) != 0 {
+		t.Errorf("Expected 0 errors, got %d", len(errors))
+	}
+
+	if len(results) != 0 {
+		t.Errorf("Expected 0 results, got %d", len(results))
+	}
+}
+
+// TestExtractMultiplePatternWithProgress tests pattern extraction with progress
+func TestExtractMultiplePatternWithProgress(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	callCount := 0
+	callback := func(current, total int) bool {
+		callCount++
+		return true
+	}
+
+	results, errors := archive.ExtractMultiplePatternWithProgress("*.txt", callback)
+
+	if len(errors) != 0 {
+		t.Errorf("Expected 0 errors, got %d", len(errors))
+	}
+
+	if len(results) != 2 {
+		t.Errorf("Expected 2 results, got %d", len(results))
+	}
+
+	if callCount != 2 {
+		t.Errorf("Expected 2 callback calls, got %d", callCount)
+	}
+}
+
+// TestExtractAllWithProgress tests extracting all files with progress
+func TestExtractAllWithProgress(t *testing.T) {
+	grfPath := createTestGRF(t)
+	defer os.Remove(grfPath)
+
+	archive, err := Open(grfPath)
+	if err != nil {
+		t.Fatalf("Open() failed: %v", err)
+	}
+	defer archive.Close()
+
+	callCount := 0
+	callback := func(current, total int) bool {
+		callCount++
+		return true
+	}
+
+	results, errors := archive.ExtractAllWithProgress(callback)
+
+	if len(errors) != 0 {
+		t.Errorf("Expected 0 errors, got %d", len(errors))
+	}
+
+	if len(results) != 2 {
+		t.Errorf("Expected 2 results (all files), got %d", len(results))
+	}
+
+	if callCount != 2 {
+		t.Errorf("Expected 2 callback calls, got %d", callCount)
+	}
+
+	// Verify all files were extracted
+	if _, ok := results["test.txt"]; !ok {
+		t.Error("Expected test.txt in results")
+	}
+
+	if _, ok := results["data.txt"]; !ok {
+		t.Error("Expected data.txt in results")
+	}
+}
+
 // createTestGRF creates a minimal test GRF file for testing
 func createTestGRF(t *testing.T) string {
 	tmpdir := t.TempDir()

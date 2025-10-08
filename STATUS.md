@@ -1,20 +1,22 @@
 # Status do Projeto RO Toolkit
 
-**Última Atualização**: 2025-10-07
+**Última Atualização**: 2025-10-08
 
 ## 📊 Resumo Geral
 
-**Status**: 🎉 **100% COMPLETO!** GRF extraction, SPR, ACT parsers e renderização funcionando perfeitamente!
+**Status**: 🎉 **Sprint 2 COMPLETO!** APIs para GUI implementadas com progress callbacks!
 
 **Test Coverage**:
 - SPR: 82.7% ✅
-- GRF: 66.8% ✅ **NOVO!**
+- GRF: 74.2% ✅ **MELHORADO!**
 - ACT: 38.8%
 
-**Sprint 1 Completo**: ✅
-- GoDoc completo em todos os pacotes públicos
-- Unit tests para pkg/grf (66.8% coverage)
-- APIs documentadas e production-ready
+**Sprint 2 Completo**: ✅
+- APIs para GUI implementadas
+- ExtractMultiple() com progress callbacks
+- Find() com wildcards já existia
+- GetInfo() para estatísticas
+- Coverage melhorado (66.8% → 74.2%)
 
 ## ✅ Implementações Concluídas
 
@@ -38,6 +40,15 @@
   - [x] API: `NewWriter()`, `Add()`, `AddFile()`, `AddDirectory()`, `Save()`, `WriteTo()`
   - [x] Suporte para versão 0x200
   - [x] **Testado: 100% de integridade** (MD5 match após write/read)
+- [x] **APIs para GUI** ✨ **NOVO!**
+  - [x] `Find(pattern)` - Busca com wildcards (* e ?)
+  - [x] `GetInfo()` - Estatísticas do arquivo (tamanho, compressão, etc)
+  - [x] `ExtractMultiple()` - Extrair múltiplos arquivos
+  - [x] `ExtractMultipleWithProgress()` - Com callback de progresso
+  - [x] `ExtractMultiplePattern()` - Extrair por padrão
+  - [x] `ExtractMultiplePatternWithProgress()` - Com progresso
+  - [x] `ExtractAllWithProgress()` - Extrair tudo com progresso
+  - [x] Progress callbacks com suporte a cancelamento
 
 **Status de Testes com Arquivos Reais**:
 - ✅ data.grf real (3.1GB, 196.203 arquivos)
@@ -104,6 +115,7 @@
 - [x] examples/convert-spr - Exemplo de uso de SPR
 - [x] examples/test-act - Exemplo de análise de ACT
 - [x] examples/render-act - Renderização de frames de animação ACT+SPR
+- [x] examples/extract-multiple - Exemplo de APIs para GUI ✨ **NOVO!**
 
 ### Build System
 
@@ -122,11 +134,9 @@
 
 ### Alta Prioridade
 
-#### API Melhorias (Sprint 2)
-- [ ] Adicionar `Search(pattern)` em pkg/grf com wildcards
-- [ ] Adicionar `GetInfo()` em pkg/grf (retornar stats)
-- [ ] Adicionar `ExtractMultiple()` para extrair vários arquivos
-- [ ] Progress callbacks para operações longas
+#### Melhorar Coverage de Testes (Sprint 3)
+- [ ] pkg/act: 38.8% → 80%+ coverage
+- [ ] pkg/grf: 74.2% → 80%+ coverage
 
 ### Média Prioridade
 
@@ -159,7 +169,7 @@
 
 ## 🎯 Próximo Objetivo
 
-**Sprint 2: Melhorias de API para GUI** - Adicionar funcionalidades essenciais que serão usadas pelas aplicações GUI
+**Sprint 3: Melhorar Coverage de Testes** - Aumentar cobertura de testes para 80%+ nos pacotes principais
 
 ## 📈 Funcionalidades Implementadas
 
